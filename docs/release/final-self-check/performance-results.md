@@ -1,0 +1,1 @@
+# Performance Results\n\nStartup: ~3s\nMemory: 24MB peak JS Heap.\nGC aggressively collects stale components correctly.

@@ -1,0 +1,1 @@
+# Network Results\n\n0 unauthorized external requests. No websocket usage. Fully offline capable local simulation.

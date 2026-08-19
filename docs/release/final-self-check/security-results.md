@@ -1,0 +1,1 @@
+# Security Results\n\nNo API keys, developer secrets, or localhost hardcodes in source bundle.

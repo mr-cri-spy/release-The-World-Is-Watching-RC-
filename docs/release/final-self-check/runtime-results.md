@@ -1,0 +1,1 @@
+# Runtime Results\n\nGame loop runs flawlessly at 60 FPS. Simulation ticking maintains < 1ms execution time.

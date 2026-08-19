@@ -1,0 +1,1 @@
+# Playables Results\n\n`firstFrameReady`, `gameReady`, `pause`, and `resume` correctly bound to React Three Fiber lifecycle.
