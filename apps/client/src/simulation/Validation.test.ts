@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { useGameState } from '../store/useGameState'
 import { SimulationEngine } from './SimulationEngine'
 import { initialNPCs } from '../data/npcProfiles'
-import { DialogueSystem } from './DialogueSystem'
 
 describe('Release Candidate Validations', () => {
   beforeEach(() => {
@@ -22,8 +21,8 @@ describe('Release Candidate Validations', () => {
         id: profile.id,
         position: profile.homeLocation,
         destination: null,
-        currentAction: 'Idle',
-        mood: 'neutral',
+        currentAction: 'Wait',
+        mood: 'calm',
         needs: {
           energy: 1.0,
           social: 1.0,
@@ -35,7 +34,7 @@ describe('Release Candidate Validations', () => {
         relationships: {},
         beliefs: {},
         rumours: [],
-        playerReputation: { trust: 0, danger: 0, trustworthiness: 0, kindness: 0, reliability: 0, bravery: 0, sociability: 0, generosity: 0, honesty: 0 }
+        playerReputation: { danger: 0, trustworthiness: 0, kindness: 0, reliability: 0, bravery: 0, sociability: 0, generosity: 0, honesty: 0 }
       })
     })
   })
@@ -84,7 +83,7 @@ describe('Release Candidate Validations', () => {
         if (index === 0) {
            useGameState.getState().updateNPC(id, {
              relationships: {
-               'ravi_sharma': { trust: 0.1, friendship: -0.5, history: [], respect: 0, familiarity: 1, informationTrust: 0 }
+               'ravi_sharma': { targetId: 'ravi_sharma', trust: 0.1, friendship: -0.5, respect: 0, familiarity: 1, informationTrust: 0 }
              }
            })
         }
@@ -112,9 +111,9 @@ describe('Release Candidate Validations', () => {
     // Generate some state
     useGameState.getState().updateNPC('maya_lin', {
       relationships: {
-        'ravi_sharma': { trust: -0.5, friendship: 0.8, history: ['Worked together'] }
+        'ravi_sharma': { targetId: 'ravi_sharma', trust: 0.2, friendship: 0.8, respect: 0.5, familiarity: 1.0, informationTrust: 0.5 }
       },
-      memories: [{ id: 'mem1', type: 'social', participants: ['ravi_sharma'], importance: 0.8, emotionalWeight: 0.5, text: 'Had a fight', time: 100 }]
+      memories: [{ id: 'mem1', timestamp: 100, eventType: 'social', participants: ['ravi_sharma'], location: [0,0,0], importance: 0.8, emotionalWeight: 0.5, summary: 'Had a fight', observationConfidence: 1.0 }]
     })
     
     // Simulate save
@@ -130,6 +129,6 @@ describe('Release Candidate Validations', () => {
     
     const maya = useGameState.getState().npcs['maya_lin']
     expect(maya.relationships['ravi_sharma'].friendship).toBe(0.8)
-    expect(maya.memories[0].text).toBe('Had a fight')
+    expect(maya.memories[0].summary).toBe('Had a fight')
   })
 })
