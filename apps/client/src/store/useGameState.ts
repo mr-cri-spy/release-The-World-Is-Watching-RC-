@@ -1,0 +1,80 @@
+import { create } from 'zustand'
+import { NPCRuntimeState } from '../simulation/types'
+
+export interface DialogueOption {
+  label: string
+  action: () => void
+}
+
+export interface ActiveDialogue {
+  npcId: string
+  npcName: string
+  text: string
+  options: DialogueOption[]
+}
+
+interface GameState {
+  worldTime: number // Minutes since start of the day (0 - 1439)
+  timeSpeed: number // Multiplier (1, 5, 20)
+  isPaused: boolean
+  debugMode: boolean
+  interactionPrompt: string | null
+  activeIdentityCard: { name: string, occupation: string } | null
+  activeDialogue: ActiveDialogue | null
+  npcs: Record<string, NPCRuntimeState>
+  worldTruths: Record<string, any>
+  playerKnowledge: any
+  secrets: Record<string, any>
+  stories: Record<string, any>
+  storySeeds: Record<string, any>
+  
+  // Actions
+  advanceTime: (deltaMinutes: number) => void
+  setTimeSpeed: (speed: number) => void
+  setPaused: (paused: boolean) => void
+  setDebugMode: (debug: boolean) => void
+  setInteractionPrompt: (prompt: string | null) => void
+  setActiveDialogue: (dialogue: ActiveDialogue | null) => void
+  showIdentityCard: (name: string, occupation: string) => void
+  setWorldTime: (time: number) => void
+  updateNPC: (id: string, state: Partial<NPCRuntimeState>) => void
+}
+
+export const useGameState = create<GameState>((set) => ({
+  worldTime: 8 * 60, // Start at 08:00 AM
+  timeSpeed: 1,
+  isPaused: false,
+  debugMode: false,
+  interactionPrompt: null,
+  activeIdentityCard: null,
+  activeDialogue: null,
+  npcs: {},
+  worldTruths: {},
+  playerKnowledge: { clues: [], discoveredSecrets: [], metNPCs: [] },
+  secrets: {},
+  stories: {},
+  storySeeds: {},
+
+  advanceTime: (deltaMinutes) => set((state) => {
+    if (state.isPaused) return state
+    const newTime = (state.worldTime + deltaMinutes * state.timeSpeed) % 1440
+    return { worldTime: newTime }
+  }),
+  
+  setTimeSpeed: (speed) => set({ timeSpeed: speed }),
+  setPaused: (paused) => set({ isPaused: paused }),
+  setDebugMode: (debug) => set({ debugMode: debug }),
+  setInteractionPrompt: (prompt) => set({ interactionPrompt: prompt }),
+  setActiveDialogue: (dialogue) => set({ activeDialogue: dialogue }),
+  showIdentityCard: (name, occupation) => {
+    set({ activeIdentityCard: { name, occupation } })
+    setTimeout(() => set({ activeIdentityCard: null }), 5000)
+  },
+  setWorldTime: (time) => set({ worldTime: time }),
+  updateNPC: (id, stateUpdate) => set((state) => ({
+    npcs: {
+      ...state.npcs,
+      [id]: { ...state.npcs[id], ...stateUpdate }
+    }
+  }))
+}))
