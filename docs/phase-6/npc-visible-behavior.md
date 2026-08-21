@@ -1,0 +1,1 @@
+# NPC Visible Behavior\nAngry NPCs walk fast and stomp. Sad NPCs walk slow and slump. Friends gravitate toward each other.

@@ -13,6 +13,13 @@ export interface ActiveDialogue {
   options: DialogueOption[]
 }
 
+export interface WorldClue {
+  id: string
+  position: [number, number, number]
+  secretId: string
+  description: string
+}
+
 interface GameState {
   worldTime: number // Minutes since start of the day (0 - 1439)
   timeSpeed: number // Multiplier (1, 5, 20)
@@ -27,6 +34,7 @@ interface GameState {
   secrets: Record<string, any>
   stories: Record<string, any>
   storySeeds: Record<string, any>
+  worldClues: WorldClue[]
   
   // Actions
   advanceTime: (deltaMinutes: number) => void
@@ -38,6 +46,9 @@ interface GameState {
   showIdentityCard: (name: string, occupation: string) => void
   setWorldTime: (time: number) => void
   updateNPC: (id: string, state: Partial<NPCRuntimeState>) => void
+  spawnClue: (clue: WorldClue) => void
+  removeClue: (id: string) => void
+  discoverSecret: (id: string) => void
 }
 
 export const useGameState = create<GameState>((set) => ({
@@ -54,6 +65,7 @@ export const useGameState = create<GameState>((set) => ({
   secrets: {},
   stories: {},
   storySeeds: {},
+  worldClues: [],
 
   advanceTime: (deltaMinutes) => set((state) => {
     if (state.isPaused) return state
@@ -76,5 +88,15 @@ export const useGameState = create<GameState>((set) => ({
       ...state.npcs,
       [id]: { ...state.npcs[id], ...stateUpdate }
     }
-  }))
+  })),
+  spawnClue: (clue) => set((state) => ({ worldClues: [...state.worldClues, clue] })),
+  removeClue: (id) => set((state) => ({ worldClues: state.worldClues.filter(c => c.id !== id) })),
+  discoverSecret: (id) => set((state) => {
+    // Basic implementation since we just have playerKnowledge as 'any'
+    const current = state.playerKnowledge.discoveredSecrets || []
+    if (!current.includes(id)) {
+      return { playerKnowledge: { ...state.playerKnowledge, discoveredSecrets: [...current, id] } }
+    }
+    return state
+  })
 }))

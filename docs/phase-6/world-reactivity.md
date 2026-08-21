@@ -1,0 +1,1 @@
+# World Reactivity\nReact Three Fiber components now read active game state (moods, relationships, targets).

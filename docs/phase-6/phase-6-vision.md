@@ -1,0 +1,1 @@
+# Phase 6 Vision\nShift consequences from UI text into 3D world behaviors.

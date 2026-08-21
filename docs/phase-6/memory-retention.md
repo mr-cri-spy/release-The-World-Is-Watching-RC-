@@ -1,0 +1,1 @@
+# Memory Retention\nFixed the P2 leak by pruning low importance (<0.2) memories older than 7 days during midnight GC tick.

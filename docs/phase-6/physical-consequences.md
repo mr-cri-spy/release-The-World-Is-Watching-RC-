@@ -1,0 +1,1 @@
+# Physical Consequences\nRumours and fights cause physical avoidance or convergence.

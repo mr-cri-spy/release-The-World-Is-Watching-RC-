@@ -7,11 +7,12 @@ import { RapierRigidBody } from '@react-three/rapier'
 interface HumanoidProps {
   color: string
   action: string
+  mood?: string
   targetRef?: React.RefObject<RapierRigidBody>
   scale?: number
 }
 
-export function Humanoid({ color, action, targetRef, scale = 1 }: HumanoidProps) {
+export function Humanoid({ color, action, mood = 'calm', targetRef, scale = 1 }: HumanoidProps) {
   const rightArm = useRef<THREE.Group>(null)
   const leftArm = useRef<THREE.Group>(null)
   const rightLeg = useRef<THREE.Group>(null)
@@ -31,16 +32,28 @@ export function Humanoid({ color, action, targetRef, scale = 1 }: HumanoidProps)
     const isWalking = speed > 0.1
 
     if (isWalking) {
-      // Walk animation
-      const strideFreq = 10
+      // Walk animation speed based on mood
+      let strideFreq = 10
+      let postureOffset = 0
+      
+      if (mood === 'angry') { strideFreq = 15; postureOffset = 0.2 } // fast, aggressive
+      else if (mood === 'sad') { strideFreq = 5; postureOffset = -0.2 } // slow, slumped
+      else if (mood === 'stressed') { strideFreq = 12 }
+      
       const strideAngle = Math.sin(time * strideFreq) * 0.5
       if (rightArm.current) rightArm.current.rotation.x = strideAngle
       if (leftArm.current) leftArm.current.rotation.x = -strideAngle
       if (rightLeg.current) rightLeg.current.rotation.x = -strideAngle
       if (leftLeg.current) leftLeg.current.rotation.x = strideAngle
       
-      // Slight torso bob
-      if (torso.current) torso.current.position.y = 1 + Math.abs(Math.sin(time * strideFreq)) * 0.05
+      // Slight torso bob and posture
+      if (torso.current) {
+        torso.current.position.y = 1 + Math.abs(Math.sin(time * strideFreq)) * 0.05
+        torso.current.rotation.x = THREE.MathUtils.lerp(torso.current.rotation.x, postureOffset, 0.1)
+      }
+      if (head.current) {
+        head.current.rotation.x = THREE.MathUtils.lerp(head.current.rotation.x, postureOffset, 0.1)
+      }
     } else {
       // Idle animation
       const idleFreq = 2
@@ -62,7 +75,9 @@ export function Humanoid({ color, action, targetRef, scale = 1 }: HumanoidProps)
         head.current.rotation.x = Math.sin(time * 3) * 0.1
       } else if (head.current) {
         head.current.rotation.y = THREE.MathUtils.lerp(head.current.rotation.y, 0, 0.1)
-        head.current.rotation.x = THREE.MathUtils.lerp(head.current.rotation.x, 0, 0.1)
+        let postureOffset = 0
+        if (mood === 'sad') postureOffset = -0.2
+        head.current.rotation.x = THREE.MathUtils.lerp(head.current.rotation.x, postureOffset, 0.1)
       }
     }
   })

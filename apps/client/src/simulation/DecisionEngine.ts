@@ -82,15 +82,32 @@ export const DecisionEngine = {
       })
     }
 
-    // 4. Evaluate Socializing
+    // 4. Evaluate Socializing (With Magnetism)
     if (state.needs.social > 0.6) {
-      // Social NPCs get a huge boost to social actions
       const socialScore = state.needs.social * 1.2 + (profile.personalityProfile.sociality * 0.4)
+      
+      // Magnetism: Try to find a friend's current location instead of default park
+      let targetDest: [number, number, number] = locations.park
+      let targetFriendId: string | undefined = undefined
+      let highestFriendship = 0
+      
+      for (const [id, rel] of Object.entries(state.relationships)) {
+        if (rel.friendship > 0.5 && rel.friendship > highestFriendship) {
+           const friendState = globalState.npcs[id]
+           if (friendState && friendState.position) {
+             highestFriendship = rel.friendship
+             targetDest = friendState.position
+             targetFriendId = id
+           }
+        }
+      }
+
       candidates.push({
         action: 'Socialize',
-        destination: locations.park,
-        score: socialScore,
-        reason: `Lonely (${Math.round(state.needs.social * 100)}%) and sociality is ${profile.personalityProfile.sociality}`
+        destination: targetDest,
+        targetId: targetFriendId,
+        score: socialScore + (highestFriendship * 0.3), // Bonus for hanging with friends
+        reason: targetFriendId ? `Lonely, going to see ${targetFriendId}` : `Lonely (${Math.round(state.needs.social * 100)}%)`
       })
     }
 
@@ -114,6 +131,29 @@ export const DecisionEngine = {
         score: state.playerReputation.danger * 1.5,
         reason: `Feels unsafe (Danger Rep: ${state.playerReputation.danger.toFixed(2)})`
       })
+    }
+
+    // 7. Evaluate Social Avoidance (Enemies)
+    // If we are about to go to a location, but our enemy is there, we might change our mind
+    for (const [id, rel] of Object.entries(state.relationships)) {
+      if (rel.friendship < -0.4) {
+         const enemyState = globalState.npcs[id]
+         // Check if enemy is at our scheduled location
+         if (enemyState && enemyState.position && scheduledLoc) {
+           const dx = enemyState.position[0] - scheduledLoc[0]
+           const dz = enemyState.position[2] - scheduledLoc[2]
+           const dist = Math.sqrt(dx*dx + dz*dz)
+           if (dist < 3) {
+             // Enemy is too close to where we want to go!
+             candidates.push({
+               action: 'Wait',
+               destination: profile.homeLocation,
+               score: 1.2, // Strong override to stay away
+               reason: `Avoiding ${id} (Enemy at destination)`
+             })
+           }
+         }
+      }
     }
 
     // Sort by highest score

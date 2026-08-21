@@ -1,0 +1,1 @@
+# Phase 6 Test Plan\nRun synthetic passive mode to observe grouping. Run headless chaos to ensure GC caps memory size.

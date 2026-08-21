@@ -51,11 +51,16 @@ export const MemorySystem = {
         const decayRate = 0.005 * (1.0 - mem.emotionalWeight)
         const newImportance = mem.importance - decayRate
         
-        if (newImportance > 0.1) {
+        const ageInMinutes = state.worldTime - mem.timestamp
+        const ageInDays = ageInMinutes / (24 * 60)
+        
+        // Prune if importance is too low AND it is older than 7 days
+        // Or prune if it has completely decayed regardless of age
+        if (newImportance > 0.1 && !(newImportance < 0.2 && ageInDays > 7)) {
           newMemories.push({ ...mem, importance: newImportance })
           if (newImportance !== mem.importance) npcChanged = true
         } else {
-          // Memory forgotten
+          // Memory forgotten (Garbage Collected)
           npcChanged = true
         }
       }

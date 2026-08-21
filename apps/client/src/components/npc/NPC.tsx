@@ -17,20 +17,34 @@ export function NPC({ profile }: { profile: NPCProfile }) {
 
   const targetLocation = npcState.destination || profile.homeLocation
   const action = npcState.currentAction
+  const mood = npcState.mood
+  const actionTargetId = npcState.actionTargetId
+
+  // If there's an active target NPC for this action (e.g. going to talk to an enemy/friend), fetch their location directly from state.
+  const targetNpcState = actionTargetId ? useGameState(state => state.npcs[actionTargetId]) : null
+  const finalTargetLocation = (targetNpcState && targetNpcState.position) ? targetNpcState.position : targetLocation
 
   useFrame(() => {
     if (!rigidBody.current) return
     const pos = rigidBody.current.translation()
     
     // Simple steering behavior towards target location
-    const target = new THREE.Vector3(...targetLocation)
+    const target = new THREE.Vector3(...finalTargetLocation)
     const current = new THREE.Vector3(pos.x, pos.y, pos.z)
     
     const distance = current.distanceTo(target)
-    if (distance > 1) {
+    // If pursuing a target NPC, get closer (distance 1.5) instead of just stopping far away
+    const stopDistance = actionTargetId ? 1.5 : 1.0
+
+    if (distance > stopDistance) {
       const direction = target.sub(current).normalize()
-      // Walk speed
-      const speed = 2
+      
+      // Speed scales with mood
+      let speed = 2
+      if (mood === 'angry') speed = 3
+      if (mood === 'sad') speed = 1
+      if (mood === 'stressed') speed = 2.5
+
       rigidBody.current.setLinvel({
         x: direction.x * speed,
         y: rigidBody.current.linvel().y,
@@ -62,7 +76,7 @@ export function NPC({ profile }: { profile: NPCProfile }) {
     >
       <RigidBody ref={rigidBody} type="dynamic" position={npcState.position || profile.homeLocation} colliders={false} lockRotations>
         <CapsuleCollider args={[0.8, 0.4]} />
-        <Humanoid color={profile.color} action={action} targetRef={rigidBody} />
+        <Humanoid color={profile.color} action={action} mood={mood} targetRef={rigidBody} />
       </RigidBody>
     </Interactable>
   )

@@ -3,8 +3,12 @@ import { ModularBuilding } from './buildings/ModularBuilding'
 import { Tree } from './props/Tree'
 import { Bench } from './props/Bench'
 import { StreetLamp } from './props/StreetLamp'
+import { ClueItem } from './props/ClueItem'
+import { useGameState, WorldClue } from '../../store/useGameState'
 
 export function Downtown() {
+  const worldClues = useGameState(state => state.worldClues)
+
   return (
     <group>
       {/* Ground / Street */}
@@ -58,6 +62,11 @@ export function Downtown() {
       <StreetLamp position={[0, 0.15, -5]} />
       <StreetLamp position={[20, 0.15, -5]} />
       <StreetLamp position={[20, 0.15, 20]} />
+
+      {/* Dynamic Physical Clues */}
+      {worldClues.map((clue: WorldClue) => (
+        <ClueItem key={clue.id} clue={clue} />
+      ))}
     </group>
   )
 }

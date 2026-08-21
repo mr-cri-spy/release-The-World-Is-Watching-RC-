@@ -1,0 +1,1 @@
+# Clue Presentation\nSecrets spawn glowing purple boxes via the `ClueItem` component in the 3D world.
