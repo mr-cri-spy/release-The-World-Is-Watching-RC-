@@ -14,6 +14,7 @@ import { WatchrUI } from './components/ui/WatchrUI'
 import { PlayerLogUI } from './components/ui/PlayerLogUI'
 import { OnboardingOverlay } from './components/ui/OnboardingOverlay'
 import { DialogueUI } from './components/ui/DialogueUI'
+import { InteractionController } from './components/interaction/InteractionController'
 import './simulation/HeadlessTest'
 import { useEffect, useState } from 'react'
 
@@ -84,7 +85,8 @@ export function App() {
       <PlayerLogUI />
       <DialogueUI />
       <MobileControls />
-      
+      <InteractionController />
+
       <Canvas shadows camera={{ position: [0, 5, 10], fov: 60 }}>
         <EnvironmentLighting />
         <Physics>

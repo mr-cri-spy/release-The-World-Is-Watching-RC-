@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { ThirdPersonCamera } from './ThirdPersonCamera'
 import { Humanoid } from '../npc/Humanoid'
 import { mobileInputState } from '../ui/MobileControls'
+import { playerPosition } from './playerPosition'
 
 const SPEED = 5
 const SPRINT_MULTIPLIER = 1.8
@@ -22,6 +23,13 @@ export function PlayerController() {
 
     const { space } = keys.current
     const velocity = rigidBody.current.linvel()
+
+    // Publish position so Interactable can measure range from the player.
+    const playerTranslation = rigidBody.current.translation()
+    playerPosition.x = playerTranslation.x
+    playerPosition.y = playerTranslation.y
+    playerPosition.z = playerTranslation.z
+    playerPosition.valid = true
 
     // Calculate movement vector based on camera direction
     const camera = state.camera
