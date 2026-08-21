@@ -1,0 +1,1 @@
+# Phase 7 Vision\nOptimize the first 15 minutes to guarantee immediate world reactivity without relying on standard tutorials.

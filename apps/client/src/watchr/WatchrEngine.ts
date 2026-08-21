@@ -28,14 +28,19 @@ export const WatchrEngine = {
           if (rumour.confidence > 0.7) confidenceLabel = 'High'
           else if (rumour.confidence > 0.4) confidenceLabel = 'Medium'
 
-          let headline = `Someone heard about ${rumour.subject}`
-          let details = `Rumours are circulating about ${rumour.subject}. ${rumour.claims}`
+          let headline = `Unverified: ${rumour.subject}`
+          let details = `Rumours are circulating about ${rumour.subject}. ${rumour.claims}. Is there any truth to this?`
           
           if (rumour.subject === 'player') {
-            headline = `People are talking about you`
-            details = `Word on the street is you were involved in something. ${rumour.claims}`
+            headline = `SPOTTED: The Newcomer`
+            details = `Word on the street is you were involved in something. ${rumour.claims}. People are definitely watching.`
           } else {
-            headline = `Gossip regarding ${rumour.subject}`
+            headline = `Rumour: ${rumour.subject.replace('_', ' ').toUpperCase()}`
+          }
+
+          if (rumour.confidence > 0.8) {
+            headline = `🚨 BREAKING: ${rumour.subject.replace('_', ' ').toUpperCase()}`
+            details = `Multiple sources confirm: ${rumour.claims}.`
           }
 
           // Use world time difference for 'timeAgo'

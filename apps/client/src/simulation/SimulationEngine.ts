@@ -54,6 +54,51 @@ export const SimulationEngine = {
         position: profile.homeLocation
       }
     }
+
+    // --- PHASE 7: FIRST DISCOVERY SEED ---
+    // Inject one deterministic "early event" to ensure the world is immediately active
+    // rather than waiting hours for the simulation to naturally bubble up a conflict.
+    const seeds = ['conflict', 'secret', 'rumour']
+    // Pick based on a naive hash of the current minute to keep it deterministic but varied per run
+    const seed = seeds[new Date().getMinutes() % 3]
+
+    if (seed === 'conflict') {
+      // Force extreme distrust between Maya and Ravi so they immediately start arguing/avoiding
+      if (initialState['maya_lin'] && initialState['ravi_sharma']) {
+        initialState['maya_lin'].relationships['ravi_sharma'] = { targetId: 'ravi_sharma', trust: -0.8, friendship: -0.9, respect: -0.5, familiarity: 1.0, informationTrust: -0.5 }
+        initialState['ravi_sharma'].relationships['maya_lin'] = { targetId: 'maya_lin', trust: -0.8, friendship: -0.9, respect: -0.5, familiarity: 1.0, informationTrust: -0.5 }
+        initialState['maya_lin'].mood = 'angry'
+      }
+    } else if (seed === 'secret') {
+      // Spawn an immediate physical clue in a central location (the park)
+      setTimeout(() => {
+        useGameState.getState().spawnClue({
+          id: `clue_seed`,
+          position: [12, 0.5, 12],
+          secretId: 'mayor_corruption',
+          description: "A discarded ledger detailing unusual municipal expenses."
+        })
+      }, 1000)
+    } else if (seed === 'rumour') {
+      // Force a rumour into someone's head so WATCHR instantly picks it up
+      if (initialState['sam_smith']) {
+        initialState['sam_smith'].rumours.push({
+          id: 'rumour_seed',
+          subject: 'maya_lin',
+          claims: 'was seen acting extremely suspiciously at the Cafe last night',
+          confidence: 0.9,
+          originEventId: 'ev_seed_1',
+          age: 0,
+          spreadCount: 1,
+          emotionalIntensity: 0.8,
+          originatorId: 'sam_smith',
+          currentHolderId: 'sam_smith',
+          truthProbability: 0.5,
+          importance: 0.9,
+          sourceChain: ['sam_smith']
+        })
+      }
+    }
     
     useGameState.setState({ npcs: initialState })
   },

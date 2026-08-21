@@ -1,0 +1,1 @@
+# Discovery Pacing\nSeed event triggers within 1 minute. Dialogue choice within 2 minutes. Downstream rumour propagation within 15 minutes.

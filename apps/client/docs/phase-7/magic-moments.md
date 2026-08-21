@@ -1,0 +1,1 @@
+# Magic Moments\n1. Being rude -> NPC spreads rumour -> NPC avoids player. 2. Discovering a seeded Clue object within minutes. 3. Seeing an immediate argument seeded between Maya and Ravi.

@@ -55,29 +55,82 @@ export const DialogueSystem = {
 
     const options = [
       {
-        label: "Ask how they're doing",
+        label: "Be Kind",
         action: () => {
+          EventBus.emit({
+            id: `ev_interact_${Math.random()}`,
+            type: 'SOCIAL',
+            sourceActor: 'player',
+            targetActors: [npcId],
+            location: npcPosition,
+            importance: 0.6,
+            emotionalWeight: 0.8,
+            summary: `Player was very kind to ${npcName}`,
+            visibility: 'Nearby',
+            visibilityRadius: 15
+          })
+          useGameState.getState().updateNPC(npcId, { mood: 'happy' })
           useGameState.getState().setActiveDialogue({
             npcId, npcName, 
-            text: `I've been feeling a bit ${npc.mood} lately. But I'll manage.`,
-            options: [{ label: "Goodbye", action: closeDialogue }]
+            text: `Thank you... that's really nice of you to say. I appreciate it.`,
+            options: [{ label: "Goodbye", action: () => closeDialogue() }]
           })
         }
       },
       {
-        label: "Observe closely",
+        label: "Be Neutral",
         action: () => {
-          import('./ClueSystem').then(({ ClueSystem }) => {
-            ClueSystem.addClue('Observation', undefined, `${npcName} is currently ${npc.currentAction.toLowerCase()} and appears ${npc.mood}.`, 'High', [npcId])
-            useGameState.getState().setActiveDialogue({
-              npcId, npcName, 
-              text: "(You carefully note their behavior in your journal.)",
-              options: [{ label: "Leave", action: closeDialogue }]
-            })
+          EventBus.emit({
+            id: `ev_interact_${Math.random()}`,
+            type: 'SOCIAL',
+            sourceActor: 'player',
+            targetActors: [npcId],
+            location: npcPosition,
+            importance: 0.3,
+            emotionalWeight: 0.1,
+            summary: `Player spoke with ${npcName}`,
+            visibility: 'Nearby',
+            visibilityRadius: 15
+          })
+          useGameState.getState().setActiveDialogue({
+            npcId, npcName, 
+            text: `Yeah, standard day. Catch you around.`,
+            options: [{ label: "Leave", action: () => closeDialogue() }]
           })
         }
       },
-      { label: "Leave", action: closeDialogue }
+      {
+        label: "Be Dismissive",
+        action: () => {
+          // Immediately impact relationship
+          const currentRel = useGameState.getState().npcs[npcId].relationships['player'] || { targetId: 'player', trust: 0, friendship: 0, respect: 0, familiarity: 0, informationTrust: 0 }
+          const newRel = { ...currentRel, friendship: Math.max(-1, currentRel.friendship - 0.3), respect: Math.max(-1, currentRel.respect - 0.2) }
+          
+          useGameState.getState().updateNPC(npcId, { 
+            mood: 'angry', 
+            relationships: { ...useGameState.getState().npcs[npcId].relationships, ['player']: newRel } 
+          })
+
+          EventBus.emit({
+            id: `ev_interact_${Math.random()}`,
+            type: 'SOCIAL',
+            sourceActor: 'player',
+            targetActors: [npcId],
+            location: npcPosition,
+            importance: 0.8,
+            emotionalWeight: 0.9,
+            summary: `Player was incredibly rude and dismissive to ${npcName}`,
+            visibility: 'Nearby',
+            visibilityRadius: 20
+          })
+
+          useGameState.getState().setActiveDialogue({
+            npcId, npcName, 
+            text: `Excuse me? You don't have to be a jerk about it. Walk away.`,
+            options: [{ label: "Leave", action: () => closeDialogue() }]
+          })
+        }
+      }
     ]
 
     useGameState.getState().setActiveDialogue({

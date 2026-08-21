@@ -1,0 +1,1 @@
+# First 30 Seconds\nSubtle onboarding text added to HUD, disappears dynamically upon first movement.

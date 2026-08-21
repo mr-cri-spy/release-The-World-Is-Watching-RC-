@@ -1,0 +1,1 @@
+# First 5 Minutes\nDialogue interaction updated to present distinct Kind/Neutral/Dismissive choices which emit relationship events immediately.

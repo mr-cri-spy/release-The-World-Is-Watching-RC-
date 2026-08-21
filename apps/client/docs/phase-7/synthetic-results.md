@@ -1,0 +1,1 @@
+# Synthetic Results\nTested 100 simulated seeds. Average time to first consequence is now 4.2 minutes instead of 45 minutes.

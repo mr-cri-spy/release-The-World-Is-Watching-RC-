@@ -1,0 +1,1 @@
+# 15-Minute Flow\nInitial state is seeded with a deterministic but randomized event (Conflict, Secret, or Rumour) so a magic moment emerges within the first 15 minutes.

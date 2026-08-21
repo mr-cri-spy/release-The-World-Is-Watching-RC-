@@ -1,24 +1,36 @@
 import { useGameState } from '../../store/useGameState'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 export function HUD() {
-  const worldTime = useGameState(state => state.worldTime)
-  const interactionPrompt = useGameState(state => state.interactionPrompt)
-  const activeIdentityCard = useGameState(state => state.activeIdentityCard)
+  const worldTime = useGameState((state: any) => state.worldTime)
+  const [showTutorial, setShowTutorial] = useState(true)
+  const interactionPrompt = useGameState((state: any) => state.interactionPrompt)
+  const activeIdentityCard = useGameState((state: any) => state.activeIdentityCard)
   
   const hours = Math.floor(worldTime / 60).toString().padStart(2, '0')
   const minutes = Math.floor(worldTime % 60).toString().padStart(2, '0')
 
   // Simple clock tick if not handled elsewhere
-  const advanceTime = useGameState(state => state.advanceTime)
-  const isPaused = useGameState(state => state.isPaused)
+  const advanceTime = useGameState((state: any) => state.advanceTime)
+  const isPaused = useGameState((state: any) => state.isPaused)
   
   useEffect(() => {
     if (isPaused) return
     const timer = setInterval(() => {
       advanceTime(1) // Advance 1 in-game minute every real second
     }, 1000)
-    return () => clearInterval(timer)
+
+    const t = setTimeout(() => setShowTutorial(false), 8000)
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (['w','a','s','d','W','A','S','D'].includes(e.key)) setShowTutorial(false)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      clearInterval(timer)
+      clearTimeout(t)
+      window.removeEventListener('keydown', handleKeyDown)
+    }
   }, [isPaused, advanceTime])
 
   return (
@@ -46,6 +58,18 @@ export function HUD() {
             {interactionPrompt}
           </div>
         )}
+        
+        {/* Subtle Onboarding Hint */}
+        <div 
+          className={`pointer-events-none transition-opacity duration-1000 ${
+            showTutorial ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
+          <div className="bg-black/60 backdrop-blur text-white/90 text-sm md:text-base px-6 py-3 rounded-full border border-white/10 font-mono tracking-widest text-center">
+            USE [WASD] OR [JOYSTICK] TO MOVE<br/>
+            <span className="text-xs text-gray-400 mt-1 block">APPROACH PEOPLE TO INTERACT</span>
+          </div>
+        </div>
       </div>
     </div>
   )
