@@ -111,7 +111,9 @@ export const YouTubeSave = {
           npcs: parsed.npcs,
           stories: {},
           secrets: {},
-          playerKnowledge: { clues: [], discoveredSecrets: [] }
+          // metNPCs must be present: NPC.tsx spreads it on first meeting and
+          // would throw on a migrated save without it.
+          playerKnowledge: { clues: [], discoveredSecrets: [], metNPCs: [] }
         }
       }
 

@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { RigidBody, RapierRigidBody } from '@react-three/rapier'
 import { Interactable } from '../../interaction/Interactable'
 import { useGameState, WorldClue } from '../../../store/useGameState'
+import { ClueSystem } from '../../../simulation/ClueSystem'
 
 export function ClueItem({ clue }: { clue: WorldClue }) {
   const meshRef = useRef<THREE.Mesh>(null)
@@ -25,6 +26,16 @@ export function ClueItem({ clue }: { clue: WorldClue }) {
         promptText="[INVESTIGATE] Unusual item..."
         interactionDistance={3}
         onInteract={() => {
+          // Route through ClueSystem so the Journal's playerKnowledge.clues stays
+          // the single record of what the player knows. It generates the id and
+          // timestamp and de-duplicates by summary.
+          ClueSystem.addClue(
+            'Physical Evidence',
+            undefined,
+            clue.description,
+            'High',
+            [clue.secretId]
+          )
           useGameState.getState().discoverSecret(clue.secretId)
           useGameState.getState().removeClue(clue.id)
           // Also show a generic alert/prompt using the identity card system temporarily to provide UI feedback
