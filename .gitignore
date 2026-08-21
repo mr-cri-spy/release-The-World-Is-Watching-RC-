@@ -6,3 +6,8 @@ build/
 coverage/
 .next/
 *.log
+
+# Emitted TS build artifacts (must not shadow vite.config.ts)
+vite.config.js
+vite.config.d.ts
+*.tsbuildinfo

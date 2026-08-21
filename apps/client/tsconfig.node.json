@@ -5,7 +5,10 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true,
-    "strict": true
+    "strict": true,
+    // Composite projects must emit, so send output to a scratch dir instead of
+    // beside vite.config.ts, where the emitted .js would shadow the .ts config.
+    "outDir": "./node_modules/.tmp/config-build"
   },
   "include": ["vite.config.ts"]
 }
