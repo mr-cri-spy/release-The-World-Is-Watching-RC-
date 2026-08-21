@@ -118,13 +118,31 @@ export const YouTubeSave = {
       }
 
       if (parsed.version === CURRENT_SAVE_VERSION) {
-        useGameState.setState({
-          worldTime: parsed.worldTime,
-          npcs: parsed.npcs,
-          stories: parsed.stories,
-          secrets: parsed.secrets,
-          playerKnowledge: parsed.playerKnowledge
-        })
+        // Apply only fields that are actually present. A truncated save used to
+        // write `npcs: undefined` straight into the store, which crashed the
+        // running simulation on its next tick (ConsequenceSystem reads
+        // state.npcs[id]). A partial save must degrade, not break the world.
+        const next: Record<string, unknown> = {}
+        const isObject = (v: unknown) => typeof v === 'object' && v !== null
+
+        if (typeof parsed.worldTime === 'number') next.worldTime = parsed.worldTime
+        if (isObject(parsed.npcs)) next.npcs = parsed.npcs
+        if (isObject(parsed.stories)) next.stories = parsed.stories
+        if (isObject(parsed.secrets)) next.secrets = parsed.secrets
+        if (isObject(parsed.playerKnowledge)) {
+          next.playerKnowledge = {
+            clues: [],
+            discoveredSecrets: [],
+            metNPCs: [],
+            ...parsed.playerKnowledge
+          }
+        }
+
+        if (Object.keys(next).length === 0) {
+          console.warn('[Playables] Save contained no usable fields; keeping fresh world.')
+        } else {
+          useGameState.setState(next as any)
+        }
       } else {
         console.warn(`[Playables] Save version mismatch. Found ${parsed.version}, expected ${CURRENT_SAVE_VERSION}. Migration failed.`)
       }
