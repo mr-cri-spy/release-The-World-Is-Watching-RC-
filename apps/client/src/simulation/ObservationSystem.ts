@@ -3,8 +3,15 @@ import { EventBus, GameEvent } from './EventBus'
 import { initialNPCs } from '../data/npcProfiles'
 import { Observation } from './types'
 
+// EventBus has no unsubscribe, so subscribing twice would process every event
+// twice. Guard so initialize() is safe to call on every engine start.
+let subscribed = false
+
 export const ObservationSystem = {
   initialize: () => {
+    if (subscribed) return
+    subscribed = true
+
     EventBus.subscribe((event: GameEvent, timestamp: number) => {
       const state = useGameState.getState()
       const npcs = { ...state.npcs }

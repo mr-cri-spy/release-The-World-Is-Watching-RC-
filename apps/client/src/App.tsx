@@ -9,6 +9,7 @@ import { DebugPanel } from './components/ui/DebugPanel'
 import { LoadingScreen } from './components/ui/LoadingScreen'
 import { MobileControls } from './components/ui/MobileControls'
 import { YouTubePlayables } from './platform/youtube/youtubePlayable'
+import { YouTubeSave } from './platform/youtube/youtubeSave'
 import { SimulationEngine } from './simulation/SimulationEngine'
 import { WatchrUI } from './components/ui/WatchrUI'
 import { PlayerLogUI } from './components/ui/PlayerLogUI'
@@ -55,20 +56,32 @@ function PerformanceMonitor() {
 
 export function App() {
   useEffect(() => {
+    let cancelled = false
+
     // Report first frame as soon as React mounts the application
     YouTubePlayables.firstFrameReady()
     // Setup Playables pause/resume listeners
     YouTubePlayables.setupLifecycleListeners()
-    
+
     // Initialize Audio
     import('./platform/AudioSystem').then(({ AudioSystem }) => {
       AudioSystem.init()
     })
 
-    // Start Simulation Engine
-    SimulationEngine.start()
-    
-    return () => SimulationEngine.stop()
+    // The save must be restored before the engine starts, because
+    // SimulationEngine.initializeNPCs() seeds a fresh world whenever `npcs` is
+    // empty. Starting first would race the load and the fresh world would win.
+    // loadData never rejects; it resolves false when there is nothing to apply.
+    YouTubeSave.loadData().then(restored => {
+      if (cancelled) return
+      if (restored) console.log('[Playables] Resumed a saved world.')
+      SimulationEngine.start()
+    })
+
+    return () => {
+      cancelled = true
+      SimulationEngine.stop()
+    }
   }, [])
 
   const requestPointerLock = () => {

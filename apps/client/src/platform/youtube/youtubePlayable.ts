@@ -1,5 +1,6 @@
 import './youtubeTypes'
 import { useGameState } from '../../store/useGameState'
+import { YouTubeSave } from './youtubeSave'
 
 let firstFrameReported = false
 let gameReadyReported = false
@@ -35,6 +36,11 @@ export const YouTubePlayables = {
         console.log('[Playables] system.onPause triggered')
         useGameState.getState().setPaused(true)
         import('../AudioSystem').then(({ AudioSystem }) => AudioSystem.suspend())
+
+        // Official guidance: the game has a short window to persist state
+        // before it may be evicted. This is the only save point — no interval
+        // or per-frame writes. saveData never rejects, so nothing to catch.
+        YouTubeSave.saveData()
       })
 
       window.ytgame.system.onResume(() => {

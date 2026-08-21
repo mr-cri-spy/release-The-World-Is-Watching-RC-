@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RapierRigidBody, RigidBody, CapsuleCollider } from '@react-three/rapier'
 import * as THREE from 'three'
@@ -7,13 +7,31 @@ import { Interactable } from '../interaction/Interactable'
 import { useGameState } from '../../store/useGameState'
 import { Humanoid } from './Humanoid'
 import { DialogueSystem } from '../../simulation/DialogueSystem'
+import { publishNpcPosition, clearNpcPosition, NPC_SPAWN_Y } from '../../simulation/spatial'
 
 export function NPC({ profile }: { profile: NPCProfile }) {
   const rigidBody = useRef<RapierRigidBody>(null)
   const npcState = useGameState(state => state.npcs[profile.id])
   const hasMet = useGameState(state => state.playerKnowledge.metNPCs?.includes(profile.id))
-  
+
+  // Declared before the early return below so the hook order stays stable.
+  useEffect(() => {
+    const id = profile.id
+    return () => clearNpcPosition(id)
+  }, [profile.id])
+
   if (!npcState) return null
+
+  // Home locations sit at y = 0, which is exactly the ground surface, so a
+  // capsule spawned there starts embedded and either gets ejected or tunnels
+  // through and falls forever. Lift the spawn clear of the ground; this also
+  // repairs any already-fallen position restored from a save.
+  const spawnSource = npcState.position || profile.homeLocation
+  const spawnPosition: [number, number, number] = [
+    spawnSource[0],
+    Math.max(spawnSource[1], NPC_SPAWN_Y),
+    spawnSource[2]
+  ]
 
   const targetLocation = npcState.destination || profile.homeLocation
   const action = npcState.currentAction
@@ -27,7 +45,11 @@ export function NPC({ profile }: { profile: NPCProfile }) {
   useFrame(() => {
     if (!rigidBody.current) return
     const pos = rigidBody.current.translation()
-    
+
+    // Publish the real body position so the simulation can answer proximity
+    // questions. SimulationEngine copies this into the store once per tick.
+    publishNpcPosition(profile.id, pos.x, pos.y, pos.z)
+
     // Simple steering behavior towards target location
     const target = new THREE.Vector3(...finalTargetLocation)
     const current = new THREE.Vector3(pos.x, pos.y, pos.z)
@@ -74,7 +96,7 @@ export function NPC({ profile }: { profile: NPCProfile }) {
         DialogueSystem.interact(profile.id, npcState.position, profile.name)
       }}
     >
-      <RigidBody ref={rigidBody} type="dynamic" position={npcState.position || profile.homeLocation} colliders={false} lockRotations>
+      <RigidBody ref={rigidBody} type="dynamic" position={spawnPosition} colliders={false} lockRotations>
         <CapsuleCollider args={[0.8, 0.4]} />
         <Humanoid color={profile.color} action={action} mood={mood} targetRef={rigidBody} />
       </RigidBody>

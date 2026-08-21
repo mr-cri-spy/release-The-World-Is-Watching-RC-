@@ -8,6 +8,7 @@ import { RelationshipSystem } from './RelationshipSystem'
 import { RumourSystem } from './RumourSystem'
 import { SocialPropagation } from './SocialPropagation'
 import { EmergentStoryEngine } from './EmergentStoryEngine'
+import { getLiveNpcPosition, isInsideWorld } from './spatial'
 
 const TICKS_PER_SECOND = 2 // 2Hz simulation
 let intervalId: number | null = null
@@ -18,13 +19,18 @@ export const SimulationEngine = {
     if (intervalId !== null) return
     console.log('[Simulation] Starting engine...')
     
-    // Initialize NPCs if not present
+    // Seed a fresh world only when nothing was restored from a save.
     const state = useGameState.getState()
     if (Object.keys(state.npcs).length === 0) {
       SimulationEngine.initializeNPCs()
-      ObservationSystem.initialize()
-      RelationshipSystem.initialize()
     }
+
+    // Event subscriptions must happen either way. These used to live inside the
+    // branch above, so a world restored from a save got no listeners at all:
+    // NPCs would never observe events, form memories, or update relationships.
+    // Both calls are idempotent.
+    ObservationSystem.initialize()
+    RelationshipSystem.initialize()
 
     intervalId = window.setInterval(SimulationEngine.tick, 1000 / TICKS_PER_SECOND)
   },
@@ -121,7 +127,27 @@ export const SimulationEngine = {
       if (!npcState) continue
 
       let nextState = { ...npcState }
-      
+
+      // 0. Adopt the live physics position. Proximity checks downstream
+      //    (ObservationSystem, SocialPropagation, DecisionEngine) read
+      //    npcState.position, which was previously frozen at the seeded home
+      //    location. When physics is not running the map is empty and the
+      //    stored value is left alone, so headless seeded runs stay reproducible.
+      const livePos = getLiveNpcPosition(profile.id)
+      // Ignore a body that has fallen out of the world: adopting it would put
+      // the NPC kilometres from every proximity check and persist that into
+      // the save. Keep the last good position instead.
+      if (livePos && isInsideWorld(livePos)) {
+        const moved =
+          nextState.position[0] !== livePos[0] ||
+          nextState.position[1] !== livePos[1] ||
+          nextState.position[2] !== livePos[2]
+        if (moved) {
+          nextState.position = livePos
+          changed = true
+        }
+      }
+
       // 1. Need Decay (apply roughly every in-game minute)
       if (minuteChanged) {
         SimulationEngine.applyNeedDecay(profile, nextState)

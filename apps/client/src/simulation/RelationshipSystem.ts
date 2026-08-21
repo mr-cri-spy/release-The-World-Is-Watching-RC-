@@ -1,8 +1,14 @@
 import { EventBus } from './EventBus'
 import { useGameState } from '../store/useGameState'
 
+// EventBus has no unsubscribe; see ObservationSystem for the same guard.
+let subscribed = false
+
 export const RelationshipSystem = {
   initialize: () => {
+    if (subscribed) return
+    subscribed = true
+
     EventBus.subscribe((event, _timestamp) => {
       // Only care about interactions between two people for now
       if (!event.sourceActor || event.targetActors.length === 0) return
