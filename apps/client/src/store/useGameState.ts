@@ -24,6 +24,12 @@ interface GameState {
   worldTime: number // Minutes since start of the day (0 - 1439)
   timeSpeed: number // Multiplier (1, 5, 20)
   isPaused: boolean
+  /**
+   * Pause driven exclusively by the Playables SDK onPause/onResume callbacks.
+   * Kept separate from `isPaused` (which the debug panel also toggles) because
+   * this one halts the render loop, and that must answer only to the platform.
+   */
+  platformPaused: boolean
   debugMode: boolean
   interactionPrompt: string | null
   activeIdentityCard: { name: string, occupation: string } | null
@@ -42,6 +48,7 @@ interface GameState {
   advanceTime: (deltaMinutes: number) => void
   setTimeSpeed: (speed: number) => void
   setPaused: (paused: boolean) => void
+  setPlatformPaused: (paused: boolean) => void
   setDebugMode: (debug: boolean) => void
   setInteractionPrompt: (prompt: string | null) => void
   setActiveDialogue: (dialogue: ActiveDialogue | null) => void
@@ -57,6 +64,7 @@ export const useGameState = create<GameState>((set) => ({
   worldTime: 8 * 60, // Start at 08:00 AM
   timeSpeed: 1,
   isPaused: false,
+  platformPaused: false,
   debugMode: false,
   interactionPrompt: null,
   activeIdentityCard: null,
@@ -77,6 +85,7 @@ export const useGameState = create<GameState>((set) => ({
   
   setTimeSpeed: (speed) => set({ timeSpeed: speed }),
   setPaused: (paused) => set({ isPaused: paused }),
+  setPlatformPaused: (paused) => set({ platformPaused: paused }),
   setDebugMode: (debug) => set({ debugMode: debug }),
   setInteractionPrompt: (prompt) => set({ interactionPrompt: prompt }),
   setActiveDialogue: (dialogue) => set({ activeDialogue: dialogue }),
