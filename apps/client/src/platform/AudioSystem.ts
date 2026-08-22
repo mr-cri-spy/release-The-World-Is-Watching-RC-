@@ -3,6 +3,14 @@ export const AudioSystem = {
   masterGain: null as GainNode | null,
   ambientNode: null as AudioBufferSourceNode | null,
 
+  /**
+   * Audio may only play when YouTube allows it AND the game is not paused.
+   * These are tracked separately so that un-pausing while YouTube is muted
+   * does not start audio, and vice versa.
+   */
+  youtubeAudioEnabled: true,
+  paused: false,
+
   init: () => {
     if (typeof window === 'undefined') return
     const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext
@@ -14,6 +22,7 @@ export const AudioSystem = {
     AudioSystem.masterGain.connect(AudioSystem.ctx.destination)
     
     AudioSystem.startAmbient()
+    AudioSystem.applyOutputState()
   },
 
   startAmbient: () => {
@@ -52,6 +61,7 @@ export const AudioSystem = {
 
   playUIClick: () => {
     if (!AudioSystem.ctx || !AudioSystem.masterGain) return
+    if (!AudioSystem.shouldPlay()) return
     const osc = AudioSystem.ctx.createOscillator()
     const gain = AudioSystem.ctx.createGain()
     osc.type = 'sine'
@@ -71,6 +81,7 @@ export const AudioSystem = {
 
   playFootstep: () => {
     if (!AudioSystem.ctx || !AudioSystem.masterGain) return
+    if (!AudioSystem.shouldPlay()) return
     const osc = AudioSystem.ctx.createOscillator()
     const gain = AudioSystem.ctx.createGain()
     osc.type = 'triangle'
@@ -87,6 +98,42 @@ export const AudioSystem = {
     osc.stop(AudioSystem.ctx.currentTime + 0.05)
   },
   
-  suspend: () => AudioSystem.ctx?.suspend(),
-  resume: () => AudioSystem.ctx?.resume()
+  /** YouTube's own mute state, from isAudioEnabled / onAudioEnabledChange. */
+  setYouTubeAudioEnabled: (enabled: boolean) => {
+    AudioSystem.youtubeAudioEnabled = enabled
+    AudioSystem.applyOutputState()
+  },
+
+  setPaused: (paused: boolean) => {
+    AudioSystem.paused = paused
+    AudioSystem.applyOutputState()
+  },
+
+  /** True only when every gate allows output. */
+  shouldPlay: () => AudioSystem.youtubeAudioEnabled && !AudioSystem.paused,
+
+  /**
+   * Suspending the context stops ambient, footsteps and UI sounds together —
+   * nothing can leak through, which is what "MUST NOT play" requires.
+   * Silencing the gain as well guards against a resume racing a mute.
+   */
+  applyOutputState: () => {
+    const ctx = AudioSystem.ctx
+    if (!ctx) return
+
+    const play = AudioSystem.shouldPlay()
+    if (AudioSystem.masterGain) {
+      AudioSystem.masterGain.gain.value = play ? 0.3 : 0
+    }
+
+    // suspend()/resume() return promises that reject if the context is closed.
+    if (play) {
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {})
+    } else if (ctx.state === 'running') {
+      ctx.suspend().catch(() => {})
+    }
+  },
+
+  suspend: () => AudioSystem.setPaused(true),
+  resume: () => AudioSystem.setPaused(false)
 }

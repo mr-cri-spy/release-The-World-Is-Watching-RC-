@@ -17,6 +17,12 @@ export interface YTGame {
     onPause: (callback: () => void) => void
     onResume: (callback: () => void) => void
     isLowEndDevice: () => boolean
+    /**
+     * YouTube's own audio state. Certification requires the game to respect it
+     * rather than only its own controls.
+     */
+    isAudioEnabled?: () => boolean
+    onAudioEnabledChange?: (callback: (enabled: boolean) => void) => void
   }
 }
 

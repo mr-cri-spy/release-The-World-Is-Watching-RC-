@@ -10,6 +10,8 @@ import { LoadingScreen } from './components/ui/LoadingScreen'
 import { MobileControls } from './components/ui/MobileControls'
 import { YouTubePlayables } from './platform/youtube/youtubePlayable'
 import { YouTubeSave } from './platform/youtube/youtubeSave'
+import { SaveCoordinator } from './platform/youtube/saveCoordinator'
+import { useGameState } from './store/useGameState'
 import { SimulationEngine } from './simulation/SimulationEngine'
 import { WatchrUI } from './components/ui/WatchrUI'
 import { PlayerLogUI } from './components/ui/PlayerLogUI'
@@ -19,6 +21,8 @@ import { InteractionController } from './components/interaction/InteractionContr
 import { useEffect } from 'react'
 
 export function App() {
+  const platformPaused = useGameState(state => state.platformPaused)
+
   useEffect(() => {
     let cancelled = false
 
@@ -40,10 +44,14 @@ export function App() {
       if (cancelled) return
       if (restored) console.log('[Playables] Resumed a saved world.')
       SimulationEngine.start()
+      // Only arm saving once the load has resolved, so a write can never
+      // clobber cloud data that had not been read yet.
+      SaveCoordinator.start()
     })
 
     return () => {
       cancelled = true
+      SaveCoordinator.stop()
       SimulationEngine.stop()
     }
   }, [])
@@ -64,7 +72,18 @@ export function App() {
       <MobileControls />
       <InteractionController />
 
-      <Canvas shadows camera={{ position: [0, 5, 10], fov: 60 }}>
+      {/*
+        Certification requires pausing *all* execution on onPause, rendering
+        included. frameloop="never" stops react-three-fiber's loop outright,
+        which also stops every useFrame consumer: physics, NPC steering, camera
+        and animation. The Canvas is not unmounted, so scene and physics state
+        survive and continue on resume.
+      */}
+      <Canvas
+        shadows
+        frameloop={platformPaused ? 'never' : 'always'}
+        camera={{ position: [0, 5, 10], fov: 60 }}
+      >
         <EnvironmentLighting />
         <Physics>
           <Downtown />
