@@ -180,7 +180,7 @@ below rather than removed, since it has no default visual presence.
 
 ```
 build/playables/the-world-is-watching.zip
-SHA256  59f4ca9897c5124ad006103a438d200923b004b773ecea0b35b19a8c8173f8aa
+SHA256  93bfb5dcf91cd997f81363aaacdf8851cd56a5c36c8255578ca1fbc6cbc9d4f8
 ```
 
 | Metric | Value | Limit |

@@ -7,15 +7,15 @@ made in this pass; verification and packaging only.
 
 | Field | Value |
 | --- | --- |
-| Verified commit | `f440cbd39e8fcf8b37339638f9f456c092eeac20` (`f440cbd`) |
+| Verified commit | `7e167f7ecd776a474c034a25e00d03990e6bec24` (`7e167f7`) |
 | Branch | `fix/final-pre-submission-hardening` |
 | Existing tag (preserved) | `v0.1.1-rc` → `96d2b26` — **not moved** |
-| New submission tag | `v0.1.1-playables-rc-final` → `f440cbd` |
+| New submission tag | `v0.1.1-playables-rc-final` → `7e167f7` |
 | Worktree | clean; `git diff HEAD` empty at build time |
 
 ## Build
 
-Clean build (`dist/` removed first) from a worktree identical to `f440cbd`.
+Clean build (`dist/` removed first) from a worktree identical to `7e167f7`.
 
 - `tsc -b`: **PASS**, 0 errors
 - `vite build`: **PASS**
@@ -33,13 +33,13 @@ Clean build (`dist/` removed first) from a worktree identical to `f440cbd`.
 
 ## Tests
 
-**75 / 75 passing** across 8 files, verified at `f440cbd`.
+**75 / 75 passing** across 8 files, verified at `7e167f7`.
 
 ## Package
 
 ```
 build/playables/the-world-is-watching.zip
-SHA256  4a8c97507cde4b22c514b94c1e877a2ad495e766d2421619cdb7bb3746c30580
+SHA256  93bfb5dcf91cd997f81363aaacdf8851cd56a5c36c8255578ca1fbc6cbc9d4f8
 ```
 
 | Metric | Value | Platform limit |
@@ -143,3 +143,47 @@ platform lifecycle. The shipped artifact itself was not modified.
 Remote `origin` is `https://github.com/mr-cri-spy/release-The-World-Is-Watching-RC-.git`
 and currently contains **only** `refs/heads/main` at `2c515c5`. It has no tags
 and none of the release branches. `v0.1.1-rc` was not moved.
+
+## History rewrite (privacy)
+
+Before the first push to the public remote, the documentation history was
+rewritten to remove personal identifiers. Performed **before** any push, so
+nothing was ever published.
+
+Removed from every commit:
+
+- the owner's personal email address
+- the YouTube channel handle and channel ID
+- the owner's local filesystem path (leaked an OS username)
+
+Deliberately preserved: the company name **Mashnu AI**, the project name, all
+technical architecture, findings, test results, release documentation and commit
+messages.
+
+Only three markdown files were touched. **No source file changed** — proven by
+rebuilding after the rewrite and obtaining the identical asset hash
+(`index-ubb0qiUY.js`).
+
+Refs left untouched by the rewrite:
+
+| Ref | Commit |
+| --- | --- |
+| `main` | `a1d64f4` — unchanged |
+| `v0.1.1-rc` | `96d2b26` — unchanged |
+| `v0.1.0-rc-final` | `6aad762` — unchanged |
+| `phase-6/world-reactivity` | `de8c931` — unchanged |
+| `phase-7/15-minute-experience` | `96d2b26` — unchanged |
+| `release/final-self-check` | `f7f9821` — unchanged |
+
+Refs rewritten:
+
+| Ref | Old | New |
+| --- | --- | --- |
+| release commit | `f440cbd` | **`7e167f7`** |
+| `fix/final-pre-submission-hardening` | `63759ca` | `b2dd868` → advanced by this doc commit |
+| `fix/persistence-and-spatial-consistency` | `62ad7d5` | `b5d4096` |
+| `post-release/youtube-and-growth` | `50a099b` | `e3443b6` |
+| `v0.1.1-playables-rc-final` | → `f440cbd` | → **`7e167f7`** |
+
+`git fsck --full --strict`: clean. A pre-rewrite bundle of all refs was taken
+first and retained outside the repository.
