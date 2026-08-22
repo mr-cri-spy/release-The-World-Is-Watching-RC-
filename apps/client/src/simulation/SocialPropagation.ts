@@ -2,25 +2,25 @@ import { useGameState } from '../store/useGameState'
 import { EventBus } from './EventBus'
 import { Rumour } from './types'
 import { BeliefSystem } from './BeliefSystem'
+import { clusterByProximity, SOCIAL_RADIUS } from './spatial'
 
 export const SocialPropagation = {
   tick: () => {
     const state = useGameState.getState()
     const npcs = state.npcs
 
-    // Group NPCs by location if they are socializing
-    const socialGroups: Record<string, string[]> = {}
-    
-    Object.values(npcs).forEach(npc => {
-      if (npc.currentAction === 'Socialize' || npc.currentAction === 'Talk') {
-        const locKey = `${npc.position[0]},${npc.position[1]},${npc.position[2]}`
-        if (!socialGroups[locKey]) socialGroups[locKey] = []
-        socialGroups[locKey].push(npc.id)
-      }
-    })
+    // Group socializing NPCs by actual proximity. This used to key on an exact
+    // position string, which only matched because stored positions were frozen
+    // constants shared by NPCs with the same home; with live physics positions
+    // no two floats would ever be equal and gossip would stop entirely.
+    const socializing = Object.values(npcs)
+      .filter(npc => npc.currentAction === 'Socialize' || npc.currentAction === 'Talk')
+      .map(npc => ({ id: npc.id, position: npc.position }))
+
+    const socialGroups = clusterByProximity(socializing, SOCIAL_RADIUS)
 
     // Exchange rumours within groups
-    Object.values(socialGroups).forEach(group => {
+    socialGroups.forEach(group => {
       if (group.length < 2) return
 
       // Everyone tells 1 random rumour to the group

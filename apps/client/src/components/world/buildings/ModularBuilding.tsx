@@ -49,7 +49,7 @@ export function ModularBuilding({ position, width, height, depth, color, type, n
       {/* Roof Parapet */}
       <mesh position={[0, height / 2 + 0.25, 0]} castShadow receiveShadow>
         <boxGeometry args={[width + 0.2, 0.5, depth + 0.2]} />
-        <meshStandardMaterial color={new THREE.Color(color).multiplyScalar(0.8).getHexString()} roughness={0.9} />
+        <meshStandardMaterial color={`#${new THREE.Color(color).multiplyScalar(0.8).getHexString()}`} roughness={0.9} />
       </mesh>
 
       {/* Ground Floor Storefront / Entrance */}

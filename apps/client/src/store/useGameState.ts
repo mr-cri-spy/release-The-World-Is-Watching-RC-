@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { NPCRuntimeState } from '../simulation/types'
+import { NPCRuntimeState, PlayerKnowledge } from '../simulation/types'
 
 export interface DialogueOption {
   label: string
@@ -30,7 +30,9 @@ interface GameState {
   activeDialogue: ActiveDialogue | null
   npcs: Record<string, NPCRuntimeState>
   worldTruths: Record<string, any>
-  playerKnowledge: any
+  // Typed rather than `any`: the Journal reads playerKnowledge.clues while clue
+  // discovery used to write only discoveredSecrets, and `any` hid the mismatch.
+  playerKnowledge: PlayerKnowledge
   secrets: Record<string, any>
   stories: Record<string, any>
   storySeeds: Record<string, any>

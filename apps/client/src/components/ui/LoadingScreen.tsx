@@ -7,22 +7,29 @@ export function LoadingScreen() {
   const [isVisible, setIsVisible] = useState(true)
 
   useEffect(() => {
-    // When R3F finishes loading WASM, shaders, and geometry, it fires active=false
-    if (!active && progress === 100) {
+    // The scene is entirely procedural — nothing goes through the loading
+    // manager — so `progress` never leaves 0 and never reaches 100. Gate on
+    // "nothing is loading" instead, one frame later so the first render has
+    // painted. Requiring progress === 100 here left this overlay mounted
+    // forever, swallowing every pointer event, and gameReady() was never sent.
+    if (active) return
+
+    const raf = requestAnimationFrame(() => {
       // Signal to Playables that the game is now interactive
       YouTubePlayables.gameReady()
-      
+
       // Fade out loading screen smoothly
       setTimeout(() => setIsVisible(false), 500)
-    }
-  }, [active, progress])
+    })
+    return () => cancelAnimationFrame(raf)
+  }, [active])
 
   if (!isVisible) return null
 
   return (
     <div 
       className={`absolute inset-0 z-50 flex flex-col items-center justify-center bg-[#0B0B1A] text-white transition-opacity duration-500 ${
-        active ? 'opacity-100' : 'opacity-0'
+        active ? 'opacity-100' : 'opacity-0 pointer-events-none'
       }`}
     >
       <div className="flex flex-col items-center gap-6">

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { InteractionRegistry } from '../interaction/interactionRegistry'
 
 // Export global mobile input state so PlayerController can read it
 export const mobileInputState = {
@@ -110,7 +111,11 @@ export function MobileControls() {
       {/* Interact Button */}
       <div 
         className="absolute bottom-12 right-12 w-20 h-20 bg-white/10 border-2 border-blue-400/50 rounded-full backdrop-blur-sm flex items-center justify-center pointer-events-auto active:bg-blue-400/30 transition-colors"
-        onPointerDown={() => { mobileInputState.isInteracting = true }}
+        onPointerDown={() => {
+          mobileInputState.isInteracting = true
+          // Same command the E key routes through — no mobile-only pathway.
+          InteractionRegistry.trigger()
+        }}
         onPointerUp={() => { mobileInputState.isInteracting = false }}
       >
         <span className="font-bold text-white tracking-widest text-sm">ACT</span>
