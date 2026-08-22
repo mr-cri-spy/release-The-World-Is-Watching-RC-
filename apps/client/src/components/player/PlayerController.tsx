@@ -6,6 +6,7 @@ import { ThirdPersonCamera } from './ThirdPersonCamera'
 import { Humanoid } from '../npc/Humanoid'
 import { mobileInputState } from '../ui/MobileControls'
 import { playerPosition } from './playerPosition'
+import { clampToWorld, WORLD_HALF_EXTENT } from '../../simulation/spatial'
 
 const SPEED = 5
 const SPRINT_MULTIPLIER = 1.8
@@ -23,6 +24,15 @@ export function PlayerController() {
 
     const { space } = keys.current
     const velocity = rigidBody.current.linvel()
+
+    // Keep the player on the ground plate. Without this, holding any direction
+    // walks off the edge of the world into an unrecoverable black void.
+    // Only correct when actually outside, so there is no jitter while inside.
+    const translation = rigidBody.current.translation()
+    const clamped = clampToWorld(translation.x, translation.z)
+    if (clamped.x !== translation.x || clamped.z !== translation.z) {
+      rigidBody.current.setTranslation({ x: clamped.x, y: translation.y, z: clamped.z }, true)
+    }
 
     // Publish position so Interactable can measure range from the player.
     const playerTranslation = rigidBody.current.translation()
@@ -72,6 +82,14 @@ export function PlayerController() {
     const finalVelocity = new THREE.Vector3(moveDir.x, 0, moveDir.z)
       .applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), forward))
       .multiplyScalar(currentSpeed)
+
+    // Suppress movement that would carry the player off the plate. Doing it on
+    // the velocity rather than by correcting position afterwards means the body
+    // simply stops at the edge instead of fighting the integrator each frame.
+    if (clamped.x >= WORLD_HALF_EXTENT && finalVelocity.x > 0) finalVelocity.x = 0
+    if (clamped.x <= -WORLD_HALF_EXTENT && finalVelocity.x < 0) finalVelocity.x = 0
+    if (clamped.z >= WORLD_HALF_EXTENT && finalVelocity.z > 0) finalVelocity.z = 0
+    if (clamped.z <= -WORLD_HALF_EXTENT && finalVelocity.z < 0) finalVelocity.z = 0
 
     rigidBody.current.setLinvel({
       x: finalVelocity.x,

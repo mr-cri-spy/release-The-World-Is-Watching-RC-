@@ -9,6 +9,8 @@ import {
   _resetLivePositions,
   isInsideWorld,
   NPC_SPAWN_Y,
+  clampToWorld,
+  WORLD_HALF_EXTENT,
   Vec3
 } from './spatial'
 import { SocialPropagation } from './SocialPropagation'
@@ -29,6 +31,41 @@ describe('spatial helpers', () => {
     // Ground top is y = 0 and the capsule half-extent is 1.2, so anything at or
     // below 1.2 starts embedded in the floor.
     expect(NPC_SPAWN_Y).toBeGreaterThan(1.2)
+  })
+
+  describe('world boundary', () => {
+    it('leaves positions inside the world untouched', () => {
+      expect(clampToWorld(0, 0)).toEqual({ x: 0, z: 0 })
+      expect(clampToWorld(12.5, -30)).toEqual({ x: 12.5, z: -30 })
+    })
+
+    it('clamps positions beyond each edge', () => {
+      expect(clampToWorld(999, 0).x).toBe(WORLD_HALF_EXTENT)
+      expect(clampToWorld(-999, 0).x).toBe(-WORLD_HALF_EXTENT)
+      expect(clampToWorld(0, 999).z).toBe(WORLD_HALF_EXTENT)
+      expect(clampToWorld(0, -999).z).toBe(-WORLD_HALF_EXTENT)
+    })
+
+    it('clamps both axes at a corner', () => {
+      expect(clampToWorld(500, -500)).toEqual({ x: WORLD_HALF_EXTENT, z: -WORLD_HALF_EXTENT })
+    })
+
+    it('keeps the player capsule fully on the 100x100 plate', () => {
+      // Ground spans -50..50; the player capsule radius is 0.5.
+      expect(WORLD_HALF_EXTENT).toBeLessThanOrEqual(50 - 0.5)
+    })
+
+    it('is idempotent, so repeated frames cannot drift or jitter', () => {
+      const once = clampToWorld(120, -120)
+      const twice = clampToWorld(once.x, once.z)
+      expect(twice).toEqual(once)
+    })
+
+    it('never produces NaN', () => {
+      const r = clampToWorld(NaN, NaN)
+      expect(Number.isNaN(r.x)).toBe(false)
+      expect(Number.isNaN(r.z)).toBe(false)
+    })
   })
 
   it('measures distance on the XZ plane, ignoring height', () => {

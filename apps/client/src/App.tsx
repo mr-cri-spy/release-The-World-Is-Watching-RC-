@@ -16,43 +16,7 @@ import { PlayerLogUI } from './components/ui/PlayerLogUI'
 import { OnboardingOverlay } from './components/ui/OnboardingOverlay'
 import { DialogueUI } from './components/ui/DialogueUI'
 import { InteractionController } from './components/interaction/InteractionController'
-import './simulation/HeadlessTest'
-import { useEffect, useState } from 'react'
-
-function PerformanceMonitor() {
-  const [fps, setFps] = useState(0)
-  const [memory, setMemory] = useState(0)
-
-  useEffect(() => {
-    let frameCount = 0
-    let lastTime = performance.now()
-    
-    const loop = () => {
-      frameCount++
-      const now = performance.now()
-      if (now - lastTime >= 1000) {
-        setFps(frameCount)
-        frameCount = 0
-        lastTime = now
-        
-        // Only works in Chrome/Edge, which the subagent uses
-        if ((performance as any).memory) {
-          setMemory(Math.round((performance as any).memory.usedJSHeapSize / 1024 / 1024))
-        }
-      }
-      requestAnimationFrame(loop)
-    }
-    const r = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(r)
-  }, [])
-
-  return (
-    <div className="absolute bottom-4 right-4 bg-black/80 text-green-400 font-mono text-xs p-2 rounded z-[100] border border-green-400/30">
-      <div>FPS: <span id="perf-fps">{fps}</span></div>
-      <div>HEAP: <span id="perf-heap">{memory}</span> MB</div>
-    </div>
-  )
-}
+import { useEffect } from 'react'
 
 export function App() {
   useEffect(() => {
@@ -114,7 +78,6 @@ export function App() {
       {/* Crosshair */}
       <div className="absolute top-1/2 left-1/2 w-1 h-1 bg-white rounded-full -translate-x-1/2 -translate-y-1/2 pointer-events-none mix-blend-difference" />
       
-      <PerformanceMonitor />
     </div>
   )
 }

@@ -40,6 +40,30 @@ export const NPC_SPAWN_Y = 2
 /** Anything below this has fallen out of the world and must not be trusted. */
 export const WORLD_FLOOR_Y = -5
 
+/**
+ * The ground plate in Downtown.tsx is a 100 x 100 box centred on the origin, so
+ * the world runs from -50 to +50 on both axes. The player capsule has a radius
+ * of 0.5; clamping to 49 keeps it fully on the plate with a small margin
+ * instead of letting it walk off the edge into an unrecoverable black void.
+ */
+export const WORLD_HALF_EXTENT = 49
+
+/**
+ * Clamp a horizontal coordinate pair to the playable area.
+ *
+ * Math.min/max propagate NaN, so a non-finite coordinate is recovered to the
+ * world centre rather than allowed to spread into the camera, the proximity
+ * checks and the save file.
+ */
+export function clampToWorld(x: number, z: number): { x: number; z: number } {
+  const safeX = Number.isFinite(x) ? x : 0
+  const safeZ = Number.isFinite(z) ? z : 0
+  return {
+    x: Math.min(WORLD_HALF_EXTENT, Math.max(-WORLD_HALF_EXTENT, safeX)),
+    z: Math.min(WORLD_HALF_EXTENT, Math.max(-WORLD_HALF_EXTENT, safeZ))
+  }
+}
+
 export function isInsideWorld(position: Vec3): boolean {
   return Number.isFinite(position[1]) && position[1] > WORLD_FLOOR_Y
 }

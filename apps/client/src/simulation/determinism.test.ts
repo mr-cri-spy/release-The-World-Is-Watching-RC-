@@ -13,8 +13,16 @@ import { _resetLivePositions, publishNpcPosition } from './spatial'
  * must remain reproducible.
  */
 function runSeeded(seed: number, opts: { livePositions?: boolean } = {}) {
-  let s = seed
-  const rand = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff }
+  // mulberry32: stays inside 32-bit integer maths. A naive LCG using
+  // `s * 1103515245` overflows 2^53 in JS, collapses to a fixed point, and
+  // silently stops producing variation.
+  let s = seed >>> 0
+  const rand = () => {
+    s = (s + 0x6D2B79F5) >>> 0
+    let t = Math.imul(s ^ (s >>> 15), 1 | s)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
   const orig = Math.random
   Math.random = rand
 
